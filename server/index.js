@@ -9,13 +9,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const PORT = 5000;
+const PORT = process.env.PORT || 5000;
 const DATA_FILE = path.join(__dirname, 'data', 'tasks.json');
 
 // Middleware
-app.use(cors());
+app.use(cors({
+  origin: ['http://localhost:3000', 'https://student-task-management-system-tk1o.vercel.app'],
+  credentials: true
+}));
 app.use(bodyParser.json());
-app.use(express.static(path.join(__dirname, '../client/dist')));
 
 // Ensure data directory exists
 async function ensureDataFile() {
@@ -150,9 +152,16 @@ app.delete('/api/tasks/:id', async (req, res) => {
   }
 });
 
-// Serve React app for all other routes
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, '../client/dist/index.html'));
+// Health check endpoint
+app.get('/', (req, res) => {
+  res.json({ 
+    message: '🚀 Student Task Management API Server', 
+    status: 'running',
+    endpoints: {
+      tasks: '/api/tasks',
+      taskById: '/api/tasks/:id'
+    }
+  });
 });
 
 // Start server
